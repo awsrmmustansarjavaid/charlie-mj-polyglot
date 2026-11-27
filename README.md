@@ -39,6 +39,10 @@ pnpm install
 pnpm dev
 ```
 
+## GitHub Actions
+
+The CI workflows use Node.js 22.12.0 and the exact pnpm version pinned by the `packageManager` field in `package.json`. Do not add a second `version` input to `pnpm/action-setup`; doing so causes a version-conflict failure. The repository currently installs with `--no-frozen-lockfile` because a generated pnpm lockfile is not included yet. Commit `pnpm-lock.yaml` after a successful dependency resolution, then change CI installs to `pnpm install --frozen-lockfile` for reproducible builds.
+
 ## Quality checks
 
 ```powershell
