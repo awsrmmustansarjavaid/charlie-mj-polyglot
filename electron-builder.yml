@@ -13,6 +13,7 @@ extraResources:
     to: ocr-models
     filter: ['README.md']
 win:
+  icon: resources/branding/charlie-mj-polyglot.ico
   target:
     - target: nsis
       arch: [x64]

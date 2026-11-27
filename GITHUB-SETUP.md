@@ -17,10 +17,3 @@ git push -u origin main
 3. Review the first GitHub Actions run. Resolve any dependency, native-module or Windows packaging issues before inviting users.
 
 If your GitHub username differs, replace the owner in the remote URL. Never commit access tokens, signing certificates, `.env` files, browser profiles or user databases.
-
-
-## First CI run
-
-The workflows read pnpm 10.0.0 from `package.json` and intentionally do not specify a second pnpm version in `pnpm/action-setup`. The first dependency install uses `--no-frozen-lockfile` because this source archive does not include a lockfile. Once dependencies resolve successfully on a developer machine, commit the generated `pnpm-lock.yaml` and switch workflow install commands to `pnpm install --frozen-lockfile`.
-
-The supplied logo is stored at `resources/branding/charlie-mj-polyglot.svg` and is referenced by the project README.

@@ -4,7 +4,7 @@
 
 Charlie MJ Polyglot is a Windows-first, local-first desktop workspace for social browsing, multilingual content capture, OCR, translation, language learning and document export. It is designed to integrate the existing [Charlie MJ Language](https://github.com/awsrmmustansarjavaid/charlie-mj-language) project as a shared learning core while keeping that Chrome extension independently maintainable.
 
-![Charlie MJ Polyglot mark](resources/branding/charlie-mj-polyglot.svg)
+![Charlie MJ Polyglot — Every Post. Every Language. One Workspace.](assets/charlie-mj-polyglot.svg)
 
 > **Development status: foundation / pre-release.** This repository contains a working Electron/React application shell, secure browser-view foundation, local SQLite initialization, shared contracts, export primitives (TXT, Markdown, DOCX), tests, documentation and Windows packaging configuration. It is not yet the complete v1.0.0 product. Platform-specific extraction, OCR engines/models, translation providers, full extension migration, PDF/CSV/JSON/HTML exporters, backup UI and verified portable data handling remain implementation work.
 
@@ -20,6 +20,10 @@ Charlie MJ Polyglot is a Windows-first, local-first desktop workspace for social
 - Local SQLite content library.
 - TXT, Markdown and DOCX export primitives; more formats planned.
 - Windows NSIS installer and portable packaging targets.
+
+## Branding
+
+The official project logo is maintained in `assets/charlie-mj-polyglot.svg`, mirrored in `resources/branding/` for packaging, and copied into the renderer public directory for the in-app sidebar and favicon.
 
 ## Technology
 
@@ -38,10 +42,6 @@ corepack enable
 pnpm install
 pnpm dev
 ```
-
-## GitHub Actions
-
-The CI workflows use Node.js 22.12.0 and the exact pnpm version pinned by the `packageManager` field in `package.json`. Do not add a second `version` input to `pnpm/action-setup`; doing so causes a version-conflict failure. The repository currently installs with `--no-frozen-lockfile` because a generated pnpm lockfile is not included yet. Commit `pnpm-lock.yaml` after a successful dependency resolution, then change CI installs to `pnpm install --frozen-lockfile` for reproducible builds.
 
 ## Quality checks
 

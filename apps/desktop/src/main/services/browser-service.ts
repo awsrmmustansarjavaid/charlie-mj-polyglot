@@ -18,7 +18,10 @@ function validateSocialUrl(raw: string): string {
 function getWindow(): BrowserWindow { const win = BrowserWindow.getAllWindows()[0]; if (!win) throw new Error('Main window is unavailable.'); return win; }
 function layoutViews(): void {
   const win = BrowserWindow.getAllWindows()[0]; if (!win) return;
-  const [width, height] = win.getContentSize();
+  const [rawWidth, rawHeight] = win.getContentSize();
+  // Electron typings may mark tuple entries optional; keep layout arithmetic safe.
+  const width = rawWidth ?? 1480;
+  const height = rawHeight ?? 940;
   for (const [id, view] of views) {
     const visible = browserVisible && id === activeId;
     const availableWidth = Math.max(420, width - 520);
