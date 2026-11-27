@@ -4,7 +4,7 @@
 
 Charlie MJ Polyglot is a Windows-first, local-first desktop workspace for social browsing, multilingual content capture, OCR, translation, language learning and document export. It is designed to integrate the existing [Charlie MJ Language](https://github.com/awsrmmustansarjavaid/charlie-mj-language) project as a shared learning core while keeping that Chrome extension independently maintainable.
 
-![Charlie MJ Polyglot — Every Post. Every Language. One Workspace.](assets/charlie-mj-polyglot.svg)
+![Charlie MJ Polyglot mark](resources/branding/charlie-mj-polyglot.svg)
 
 > **Development status: foundation / pre-release.** This repository contains a working Electron/React application shell, secure browser-view foundation, local SQLite initialization, shared contracts, export primitives (TXT, Markdown, DOCX), tests, documentation and Windows packaging configuration. It is not yet the complete v1.0.0 product. Platform-specific extraction, OCR engines/models, translation providers, full extension migration, PDF/CSV/JSON/HTML exporters, backup UI and verified portable data handling remain implementation work.
 
@@ -23,7 +23,7 @@ Charlie MJ Polyglot is a Windows-first, local-first desktop workspace for social
 
 ## Branding
 
-The official project logo is maintained in `assets/charlie-mj-polyglot.svg`, mirrored in `resources/branding/` for packaging, and copied into the renderer public directory for the in-app sidebar and favicon.
+The official Charlie MJ Polyglot logo is maintained in `assets/` and mirrored in `resources/branding/` for Windows packaging. The renderer uses the public copy in `apps/desktop/src/renderer/public/`.
 
 ## Technology
 

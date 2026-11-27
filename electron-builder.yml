@@ -8,10 +8,6 @@ files:
   - out/**/*
   - package.json
   - '!**/*.map'
-extraResources:
-  - from: resources/ocr-models
-    to: ocr-models
-    filter: ['README.md']
 win:
   icon: resources/branding/charlie-mj-polyglot.ico
   target:

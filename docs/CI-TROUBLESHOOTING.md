@@ -1,28 +1,46 @@
-# GitHub Actions CI troubleshooting
+# GitHub Actions pipeline
 
-## pnpm version conflict
+Charlie MJ Polyglot uses one workflow: `.github/workflows/charlie-mj-polyglot.yml`.
+The previous separate CI, Windows build, dependency audit, and release workflows
+have been consolidated into this single pipeline.
 
-The repository pins pnpm in the root `package.json` using `packageManager: pnpm@10.0.0`. Workflows use `pnpm/action-setup@v4` without a separate `version` input. This intentionally keeps one source of truth and prevents the action from detecting two different pnpm versions.
+## Select a task and runner
 
-## Dependency installation
+Open **GitHub → Actions → Charlie MJ Polyglot → Run workflow**.
 
-Workflows use `pnpm install --no-frozen-lockfile` because this starter repository does not commit a generated `pnpm-lock.yaml` yet. Once a lockfile is generated and committed, change CI installs to `pnpm install --frozen-lockfile` for reproducible builds.
+- **Task**: `all`, `quality`, `windows-package`, `dependency-audit`, or `release`.
+- **Runner**: `windows-latest`, `ubuntu-latest`, or `macos-latest`.
+- Windows installer and portable `.exe` packaging require `windows-latest`.
+  The workflow stops with an explanatory error if a Windows packaging task is
+  selected with another operating system.
 
-## TypeScript strictness fixes
+Pushes and pull requests to `main` or `develop` run the quality checks on
+`windows-latest`. A weekly scheduled run performs the dependency audit on
+`ubuntu-latest`. Pushing a `v*.*.*` tag runs the Windows release build and
+publishes the generated executables and SHA-256 checksums as a GitHub Release.
 
-The browser layout normalizes potentially undefined Electron content-size tuple entries before arithmetic. The dashboard uses a non-null assertion for the first platform entry because the platform list is a non-empty, statically declared tuple-like list.
+## Why the previous Windows packaging failed
 
-## Warnings versus failures
+Electron Builder validates the application entry point in `package.json` when
+it creates the packaged application. The root package now declares
+`"main": "./out/main/index.js"`, matching the Electron Vite main-process output.
 
-Node's `punycode` deprecation notice and dependency deprecation notices are warnings, not the cause of the reported failure. The reported Windows job stopped because `pnpm typecheck` returned TypeScript errors.
+The former `electron-builder.yml` also referenced `resources/ocr-models` even
+though that directory was not part of the repository. That nonexistent
+`extraResources` source has been removed. OCR model packaging should be added
+when actual model assets are committed and their distribution/licensing is
+confirmed.
 
-## Logo and Windows icon
+## pnpm setup
 
-The supplied SVG is stored in `assets/charlie-mj-polyglot.svg`, copied to the renderer public directory for runtime display, and mirrored under `resources/branding/`. The Windows `.ico` is configured through `win.icon` in `electron-builder.yml`.
+`pnpm/action-setup@v4` reads the pinned pnpm version from the root
+`package.json` `packageManager` field. Node setup intentionally does not enable
+pnpm caching until a `pnpm-lock.yaml` is committed. The workflow currently
+uses `pnpm install --no-frozen-lockfile` because the repository does not yet
+contain a lockfile.
 
+## Artifacts
 
-## Missing `pnpm-lock.yaml` in GitHub Actions
-
-The Node.js setup action's pnpm cache requires a committed `pnpm-lock.yaml`. If the repository does not yet contain that lockfile, `actions/setup-node` fails before the install step can run. The current workflows intentionally omit `cache: pnpm` until a lockfile is committed, while `pnpm install --no-frozen-lockfile` resolves dependencies during the run.
-
-For reproducible CI, generate and commit the lockfile locally with the pinned package manager (`corepack pnpm install`), then add `cache: pnpm` back to the Node.js setup steps. Keep the `packageManager` field in the root `package.json` as the single source of truth for the pnpm version; do not configure a conflicting pnpm version in `pnpm/action-setup`.
+Successful Windows packaging uploads the NSIS installer and portable
+executable from `release/*.exe` as a workflow artifact. Tag-triggered releases
+also attach the files and `SHA256SUMS.txt` to the GitHub Release.

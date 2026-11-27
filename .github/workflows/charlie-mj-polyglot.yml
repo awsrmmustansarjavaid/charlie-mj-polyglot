@@ -1,0 +1,126 @@
+name: Charlie MJ Polyglot
+
+# One workflow controls validation, Windows packaging, dependency auditing,
+# and GitHub Releases. Select the task and runner from Actions > Run workflow.
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Choose what this run should do'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - quality
+          - windows-package
+          - dependency-audit
+          - release
+      runner:
+        description: 'Choose the GitHub-hosted runner'
+        required: true
+        default: windows-latest
+        type: choice
+        options:
+          - windows-latest
+          - ubuntu-latest
+          - macos-latest
+  schedule:
+    - cron: '23 7 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: charlie-mj-polyglot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: ${{ inputs.task || (github.event_name == 'schedule' && 'dependency-audit') || (startsWith(github.ref, 'refs/tags/') && 'release') || 'all' }} on ${{ inputs.runner || (github.event_name == 'schedule' && 'ubuntu-latest') || 'windows-latest' }}
+    runs-on: ${{ inputs.runner || (github.event_name == 'schedule' && 'ubuntu-latest') || 'windows-latest' }}
+    permissions:
+      contents: ${{ (inputs.task == 'release' || startsWith(github.ref, 'refs/tags/')) && 'write' || 'read' }}
+
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install project dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Validate selected task and runner
+        shell: bash
+        run: |
+          task='${{ inputs.task || (github.event_name == 'schedule' && 'dependency-audit') || (startsWith(github.ref, 'refs/tags/') && 'release') || 'all' }}'
+          selected_runner='${{ inputs.runner || (github.event_name == 'schedule' && 'ubuntu-latest') || 'windows-latest' }}'
+
+          if [[ "$task" == "windows-package" || "$task" == "release" ]]; then
+            if [[ "$selected_runner" != "windows-latest" ]]; then
+              echo "The '$task' task requires windows-latest to produce Windows .exe artifacts." >&2
+              exit 1
+            fi
+          fi
+
+          if [[ "$task" == "release" && "${GITHUB_REF}" != refs/tags/* ]]; then
+            echo 'The release task must be started from a version tag (for example v0.1.0).' >&2
+            exit 1
+          fi
+
+      - name: Type-check TypeScript
+        if: ${{ inputs.task == '' || inputs.task == 'all' || inputs.task == 'quality' || github.event_name == 'push' || github.event_name == 'pull_request' }}
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        if: ${{ inputs.task == '' || inputs.task == 'all' || inputs.task == 'quality' || github.event_name == 'push' || github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/') }}
+        run: pnpm test
+
+      - name: Build application
+        if: ${{ inputs.task == '' || inputs.task == 'all' || inputs.task == 'quality' || github.event_name == 'push' || github.event_name == 'pull_request' }}
+        run: pnpm build
+
+      - name: Audit dependencies
+        if: ${{ inputs.task == 'dependency-audit' || github.event_name == 'schedule' }}
+        run: pnpm audit --audit-level high
+
+      - name: Build Windows installer and portable executable
+        if: ${{ (inputs.task == '' || inputs.task == 'all' || inputs.task == 'windows-package' || inputs.task == 'release' || startsWith(github.ref, 'refs/tags/')) && runner.os == 'Windows' }}
+        run: pnpm dist:win
+
+      - name: Upload Windows build artifacts
+        if: ${{ (inputs.task == '' || inputs.task == 'all' || inputs.task == 'windows-package' || inputs.task == 'release' || startsWith(github.ref, 'refs/tags/')) && runner.os == 'Windows' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: charlie-mj-polyglot-windows-${{ github.sha }}
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Generate release checksums
+        if: ${{ inputs.task == 'release' || startsWith(github.ref, 'refs/tags/') }}
+        shell: pwsh
+        run: |
+          Get-ChildItem release -Filter *.exe | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            "$($hash.Hash)  $($_.Name)"
+          } | Set-Content release/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.task == 'release' || startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
