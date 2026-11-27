@@ -19,3 +19,10 @@ Node's `punycode` deprecation notice and dependency deprecation notices are warn
 ## Logo and Windows icon
 
 The supplied SVG is stored in `assets/charlie-mj-polyglot.svg`, copied to the renderer public directory for runtime display, and mirrored under `resources/branding/`. The Windows `.ico` is configured through `win.icon` in `electron-builder.yml`.
+
+
+## Missing `pnpm-lock.yaml` in GitHub Actions
+
+The Node.js setup action's pnpm cache requires a committed `pnpm-lock.yaml`. If the repository does not yet contain that lockfile, `actions/setup-node` fails before the install step can run. The current workflows intentionally omit `cache: pnpm` until a lockfile is committed, while `pnpm install --no-frozen-lockfile` resolves dependencies during the run.
+
+For reproducible CI, generate and commit the lockfile locally with the pinned package manager (`corepack pnpm install`), then add `cache: pnpm` back to the Node.js setup steps. Keep the `packageManager` field in the root `package.json` as the single source of truth for the pnpm version; do not configure a conflicting pnpm version in `pnpm/action-setup`.
