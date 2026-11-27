@@ -20,9 +20,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dist:win": "pnpm build && electron-builder --win nsis portable",
-    "dist:nsis": "pnpm build && electron-builder --win nsis",
-    "dist:portable": "pnpm build && electron-builder --win portable",
+    "dist:win": "pnpm build && electron-builder --win nsis portable --publish never",
+    "dist:nsis": "pnpm build && electron-builder --win nsis --publish never",
+    "dist:portable": "pnpm build && electron-builder --win portable --publish never",
     "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
