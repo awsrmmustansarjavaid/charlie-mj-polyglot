@@ -1,0 +1,31 @@
+appId: com.charliemj.polyglot
+productName: Charlie MJ Polyglot
+artifactName: "CharlieMJPolyglot-${version}-${arch}.${ext}"
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+  - package.json
+  - '!**/*.map'
+extraResources:
+  - from: resources/ocr-models
+    to: ocr-models
+    filter: ['README.md']
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Charlie MJ Polyglot
+portable:
+  artifactName: "CharlieMJPolyglot-Portable-${version}.${ext}"
+  requestExecutionLevel: user
