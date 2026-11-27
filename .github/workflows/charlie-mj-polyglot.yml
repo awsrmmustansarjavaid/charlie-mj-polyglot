@@ -44,8 +44,10 @@ jobs:
   pipeline:
     name: ${{ inputs.task || (github.event_name == 'schedule' && 'dependency-audit') || (startsWith(github.ref, 'refs/tags/') && 'release') || 'all' }} on ${{ inputs.runner || (github.event_name == 'schedule' && 'ubuntu-latest') || 'windows-latest' }}
     runs-on: ${{ inputs.runner || (github.event_name == 'schedule' && 'ubuntu-latest') || 'windows-latest' }}
+    # GitHub Actions does not support the `inputs` context in permission values.
+    # This job needs write access only because its release task publishes a GitHub Release.
     permissions:
-      contents: ${{ (inputs.task == 'release' || startsWith(github.ref, 'refs/tags/')) && 'write' || 'read' }}
+      contents: write
 
     steps:
       - name: Check out source code
