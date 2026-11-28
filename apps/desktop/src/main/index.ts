@@ -2,6 +2,8 @@ import { app, BrowserWindow, Menu, shell } from 'electron';
 import { join } from 'node:path';
 import { registerBrowserIpc } from './services/browser-service';
 import { initializeDatabase } from './services/database-service';
+import { registerExportIpc } from './services/export-service';
+import { registerLibraryIpc } from './services/library-service';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -27,6 +29,8 @@ function createWindow(): void {
 app.whenReady().then(() => {
   initializeDatabase();
   registerBrowserIpc();
+  registerExportIpc();
+  registerLibraryIpc();
   Menu.setApplicationMenu(null);
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

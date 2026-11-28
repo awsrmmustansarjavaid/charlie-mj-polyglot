@@ -1,35 +1,37 @@
 # Build status and release honesty
 
-This source snapshot is **Phase 1 foundation / pre-release v0.1.0**, not the completed v1.0.0 product described by the blueprint.
+**Version 0.2.0 — pre-release.** Not the finished v1.0.0 product.
 
-## Present in this snapshot
+## Verified in this snapshot (run locally in the build environment)
 
-- Electron + React desktop shell and branded dashboard.
-- Secure preload boundary and isolated Chromium `WebContentsView` sessions.
-- Platform quick-launch for Instagram, TikTok, Facebook and YouTube.
-- User-triggered visible-page text capture.
-- SQLite initialization and starter schema.
-- Platform adapter contracts and four conservative adapter placeholders.
-- OCR and translation provider contracts.
-- TXT, Markdown and DOCX export primitives.
-- Unit test examples, documentation and GitHub Actions workflows.
-- NSIS and portable packaging targets.
+- `pnpm typecheck` passes; `pnpm lint` has no errors or warnings.
+- `pnpm test`: 28 unit and component tests pass (exporters, RTL detection, DOCX XML structure, CSV injection guard, page extractor in jsdom, native-workspace behaviour with a mocked preload API).
+- `electron-vite build` produces the main (CJS), preload (CJS) and renderer bundles. The built renderer uses relative asset paths, so the logo resolves under `file://`.
 
-## Not yet implemented or verified
+## Present
 
-- Live platform-specific caption/comment extraction and injected per-item copy buttons.
-- Full comment collection UX and accessibility-state accounting.
-- Screenshot capture workflow and actual OCR engine/model integration.
-- OCR language model accuracy for English, Urdu, Arabic, Persian and Turkish.
-- Online OCR/translation providers and consent UX.
-- Full Charlie MJ Language source migration and regression suite.
-- Full learning library, content-library UI, Smart Clipboard and backups.
-- PDF, CSV, JSON, HTML, SRT and VTT exporters; DOCX RTL typography verification.
-- Portable data-path resolver and installer/uninstaller testing.
-- Windows build and runtime verification.
+- Native Social Workspace (Instagram, TikTok, Facebook, YouTube layouts) + optional Official-website mode with isolated sessions.
+- Renderer-measured website bounds (fixes the overlap seen in v0.1.0), approved-host navigation allowing sign-in redirects.
+- User-triggered structured capture (caption, creator, hashtags, visible comments with collected-vs-reported counts) and screenshot attach.
+- Content Inspector: per-item and bulk copy, selection, local save, translation/extracted-text notes.
+- Export: TXT, Markdown, DOCX (RTL paragraphs), PDF (printToPDF), CSV, JSON, HTML, with save dialog and export history.
+- Local SQLite library with additive migration; write-only clipboard bridge.
+- NSIS + portable packaging config and the unified GitHub Actions workflow.
 
-## Verification limitation
+## NOT verified / not implemented
 
-Dependency installation and compilation could not be run in the build environment because access to the npm package registry was unavailable. The source includes reproducible local commands in `docs/DEVELOPMENT.md` and CI workflows to perform these checks on GitHub Actions.
+- **Not run inside Electron.** No Windows or Electron runtime was available here, so window layout, the `WebContentsView` overlay, native save dialogs and `printToPDF` output have **not** been exercised. Run `pnpm dev` and walk through the checklist below.
+- Platform selectors have **not** been tested against live Instagram/TikTok/Facebook/YouTube pages.
+- PDF fonts rely on system fonts; bundled Noto Naskh/Nastaliq fonts are still to do. Verify Urdu/Arabic PDF output visually.
+- No OCR engine yet (screenshots attach, text is entered manually). No translation providers. No Charlie MJ Language migration. No SRT/VTT export, Smart Clipboard history, backups, portable data-path resolver, or installer testing.
+- Authorised platform APIs/OAuth are not integrated; native views show only captured, saved or sample content.
 
-Do not publish this snapshot as a finished v1.0.0 release. Complete the outstanding implementation and acceptance tests first.
+## Manual verification checklist (Windows)
+
+1. `pnpm install` then `pnpm dev`; the logo shows in the sidebar.
+2. Social Workspace → each platform renders its native layout; SAMPLE badge visible.
+3. Official website → site sits inside the stage (no overlap), resizing the window keeps it aligned, Mobile/Desktop toggle works.
+4. Sign in (including YouTube → Google redirect), open a post, load comments, press Capture; check the notice and the Comments tab counts.
+5. Copy caption/comment/all, then paste into Notepad. Export each format with Urdu/Arabic text and open the result.
+6. Save locally, restart the app, confirm the item is still in Saved.
+7. Record results per platform in a compatibility matrix and adjust selectors in `packages/content-extractor/src/page-extractor.ts`.
