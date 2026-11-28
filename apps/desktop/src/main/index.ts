@@ -4,6 +4,8 @@ import { registerBrowserIpc } from './services/browser-service';
 import { initializeDatabase } from './services/database-service';
 import { registerExportIpc } from './services/export-service';
 import { registerLibraryIpc } from './services/library-service';
+import { registerAppIpc } from './services/app-service';
+import { registerSettingsIpc } from './services/settings-service';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -28,6 +30,8 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   initializeDatabase();
+  registerSettingsIpc();
+  registerAppIpc();
   registerBrowserIpc();
   registerExportIpc();
   registerLibraryIpc();

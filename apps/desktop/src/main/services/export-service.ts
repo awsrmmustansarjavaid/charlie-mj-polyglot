@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { buildExportFileName, renderExport, toPdfHtml, type ExportDocument, type ExportFormat } from '../../../../../packages/export/src';
 import { recordExportJob } from './database-service';
+import { getSettings } from './settings-service';
 
 const DocSchema = z.object({
   title: z.string().min(1).max(500),
@@ -31,7 +32,7 @@ async function htmlToPdf(html: string): Promise<Buffer> {
   const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, javascript: false } });
   try {
     await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-    return await win.webContents.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true });
+    return await win.webContents.printToPDF({ printBackground: true, pageSize: getSettings().export.pdfPageSize, preferCSSPageSize: true });
   } finally { win.destroy(); }
 }
 
@@ -41,11 +42,11 @@ export function registerExportIpc(): void {
     const doc = document as ExportDocument;
     const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
     const base = buildExportFileName({ platform: doc.platform, creator: doc.creator, title: doc.title, date: doc.capturedAt });
-    const dialogOptions = { title: `Export as ${format.toUpperCase()}`, defaultPath: join(app.getPath('documents'), `${base}.${format}`), filters: [FILTERS[format]] };
+    const dialogOptions = { title: `Export as ${format.toUpperCase()}`, defaultPath: join(getSettings().export.defaultFolder || app.getPath('documents'), `${base}.${format}`), filters: [FILTERS[format]] };
     const result = parent ? await dialog.showSaveDialog(parent, dialogOptions) : await dialog.showSaveDialog(dialogOptions);
     if (result.canceled || !result.filePath) return { saved: false as const };
     try {
-      const data = format === 'pdf' ? await htmlToPdf(toPdfHtml(doc, options)) : (await renderExport(doc, format, options)).data;
+      const data = format === 'pdf' ? await htmlToPdf(toPdfHtml(doc, options)) : (await renderExport(doc, format, { utf8Bom: getSettings().export.utf8Bom, ...options })).data;
       await writeFile(result.filePath, data);
       recordExportJob(format, scope, result.filePath, 'done');
       return { saved: true as const, path: result.filePath };

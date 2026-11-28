@@ -90,7 +90,6 @@ Remote websites are untrusted. The app disables Node integration in browser view
 
 This new repository is licensed under MIT. Reused upstream source files must retain their original copyright and license notices.
 
+## What's new in v0.3.0
 
-## What's new in v0.2.0
-
-A **Native Social Workspace** (default) with an optional **Official website** mode, structured capture, per-item copy and a full export panel (Word, PDF, Markdown, Text, CSV, JSON, HTML). See [docs/NATIVE-WORKSPACE.md](docs/NATIVE-WORKSPACE.md) and [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md) for exactly what is and is not verified.
+No sample data. Instagram and TikTok run as a **real, signed-in mobile app view** (official mobile site in a phone frame with an app-style tab bar), plus a full **Settings** page. See [docs/MOBILE-APP-VIEW.md](docs/MOBILE-APP-VIEW.md) and [docs/BUILD-STATUS.md](docs/BUILD-STATUS.md) for exactly what is and is not verified.

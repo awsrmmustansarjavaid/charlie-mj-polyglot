@@ -5,7 +5,7 @@ import { useWorkspace, type Section } from '../services/content-service';
 
 export function Dashboard() {
   const { setSection, setPlatform, setMode, library, captured } = useWorkspace();
-  const open = (id: (typeof PLATFORMS)[number]['id']): void => { setPlatform(id); setMode('native'); setSection('Social Workspace'); };
+  const open = (id: (typeof PLATFORMS)[number]['id']): void => { setPlatform(id); setMode(useWorkspace.getState().settings.general.defaultView); setSection('Social Workspace'); };
   const tools: [Section, string, string, typeof Copy][] = [
     ['Content Extractor', 'Smart Copy', 'Captions and accessible comments', Copy], ['Screenshot & OCR', 'Screenshot & OCR', 'Extract text from images', Camera],
     ['Translation Studio', 'Translation Studio', 'Understand content across languages', Languages], ['Learning Library', 'Learning Library', 'Vocabulary and sentences', BookOpen],
@@ -18,7 +18,7 @@ export function Dashboard() {
           <button className="hero-button" onClick={() => setSection('Social Workspace')}>Open social workspace <span>→</span></button></div>
         <div className="hero-orbit"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core">MJ</div><span className="orbit-tag tag-one">A↔文</span><span className="orbit-tag tag-two">عربي</span><span className="orbit-tag tag-three">EN</span></div>
       </section>
-      <div className="section-heading"><div><h3>Social workspace</h3><p>Native interfaces by default; the official website is one click away.</p></div><span className="muted-small">{captured.length} CAPTURED · {library.length} SAVED</span></div>
+      <div className="section-heading"><div><h3>Social workspace</h3><p>Your real accounts in a mobile-app view — sign in once, then capture, copy and export.</p></div><span className="muted-small">{captured.length} CAPTURED · {library.length} SAVED</span></div>
       <div className="platform-grid">{PLATFORMS.map((p) => (
         <button className="platform-card" key={p.id} onClick={() => open(p.id)}><div className="platform-icon" style={{ background: p.accent }}><Globe2 size={20} /></div><div><b>{p.label}</b><span>{p.tagline}</span></div><span className="card-arrow">↗</span></button>))}</div>
       <div className="section-heading"><div><h3>Your tools</h3><p>Capture, understand and organise content.</p></div></div>
@@ -34,7 +34,7 @@ export function SavedContent() {
       <p className="hint">Everything here is stored in a SQLite database on this device.</p>
       {library.length === 0 && <div className="nw-empty"><b>Your library is empty</b><span>Open a post in the social workspace and press “Save locally”.</span></div>}
       <div className="saved-grid">{library.map((p) => (
-        <div key={p.id} className="saved-card" onClick={() => { setPlatform(p.platform); setMode('native'); selectPost(p.id); setSection('Social Workspace'); }}>
+        <div key={p.id} className="saved-card" onClick={() => { setPlatform(p.platform); setMode('captured'); selectPost(p.id); setSection('Social Workspace'); }}>
           <div className="row-between"><b>{p.creator ?? 'Unknown'}</b><span className="muted">{p.platform}</span></div>
           <p dir={textDirection(p.caption)}>{p.caption.slice(0, 160)}</p>
           <div className="row-between"><span className="muted">{p.comments.length} comments</span><button className="icon-button small" onClick={(e) => { e.stopPropagation(); void removeFromLibrary(p.id); }} aria-label="Remove"><Trash2 size={13} /></button></div>

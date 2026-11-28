@@ -6,13 +6,8 @@ export interface CommentContent { id: string; author?: string; text: string; tim
 export interface CaptureResult { title: string; url: string; text: string; capturedAt: string; }
 export interface OcrResult { text: string; language?: string; confidence?: number; provider: 'offline' | 'online'; }
 
-/**
- * Where a post shown in the native workspace came from. Real account data is never invented:
- * - `capture`: the user pressed Capture while viewing the official website.
- * - `library`: the user previously saved it locally.
- * - `sample`: clearly labelled design-preview content, never presented as real.
- */
-export type PostSource = 'capture' | 'library' | 'sample';
+/** Where a post shown in the workspace came from. Real account data is never invented. */
+export type PostSource = 'capture' | 'library';
 
 export interface PostRecord extends Omit<PostContent, 'platform'> {
   platform: NativePlatform;

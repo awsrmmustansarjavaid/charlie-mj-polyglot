@@ -14,9 +14,10 @@ export function ContentInspector() {
   const [tab, setTab] = useState<Tab>('Post');
   const s = useWorkspace();
   const post = s.selectedPost();
-  const [format, setFormat] = useState<ExportFormat>('docx');
-  const [scope, setScope] = useState<ExportScope>('post');
-  const [opts, setOpts] = useState({ includeAuthors: true, includeTimestamps: false, includeHashtags: true, includeMetadata: true });
+  const ex = s.settings.export; const cap = s.settings.capture;
+  const [format, setFormat] = useState<ExportFormat>(ex.defaultFormat);
+  const [scope, setScope] = useState<ExportScope>(ex.defaultScope);
+  const [opts, setOpts] = useState({ includeAuthors: cap.includeAuthors, includeTimestamps: cap.includeTimestamps, includeHashtags: cap.includeHashtags, includeMetadata: cap.includeMetadata });
   const saved = s.library.filter((p) => p.platform === s.platform);
 
   return (
@@ -32,22 +33,21 @@ export function ContentInspector() {
             ))}
           </div>
         ) : !post ? (
-          <div className="inspector-empty"><ShieldCheck size={22} /><b>No post selected</b><span>Select a post in the workspace, or open the official website and press <i>Capture</i> to bring a post you can see into Polyglot.</span></div>
+          <div className="inspector-empty"><ShieldCheck size={22} /><b>No post selected</b><span>Select a post in the workspace, or open the mobile app view, sign in, open a post and press <i>Capture</i> to bring it into Polyglot.</span></div>
         ) : tab === 'Post' ? (
           <div className="stack">
             <div className="row-between"><b>{post.creator ?? 'Unknown creator'}</b><SourceBadge post={post} /></div>
-            {post.source === 'sample' && <p className="banner warn">Sample content for previewing the interface. It is not from your account.</p>}
             <MediaArea post={post} />
             <p className="caption-text" dir={textDirection(post.caption)}>{post.caption || '—'}</p>
             <div className="btn-grid">
               <CopyButton label="Copy Caption" text={() => copyTexts.caption(post)} />
               <CopyButton label="Copy Hashtags" text={() => copyTexts.hashtags(post)} disabled={post.hashtags.length === 0} />
               <CopyButton label="Copy Post" text={() => copyTexts.post(post)} />
-              <CopyButton label="Copy Everything" text={() => copyTexts.everything(post)} />
+              <CopyButton label="Copy Everything" text={() => copyTexts.everything(post, cap.copyFormat === 'plain')} />
             </div>
             <div className="btn-grid">
               <button className="copy-btn" onClick={() => void s.saveSelected()}><Save size={14} /><span>Save locally</span></button>
-              <button className="copy-btn" disabled={s.mode !== 'website' || post.source === 'sample'} title={s.mode === 'website' ? 'Capture the visible website view' : 'Available in Official website mode'} onClick={() => void s.attachScreenshot(post.platform)}><Camera size={14} /><span>Screenshot</span></button>
+              <button className="copy-btn" disabled={s.mode !== 'app'} title={s.mode === 'app' ? 'Capture the visible app screen' : 'Available in Mobile app view'} onClick={() => void s.attachScreenshot(post.platform)}><Camera size={14} /><span>Screenshot</span></button>
             </div>
           </div>
         ) : tab === 'Comments' ? (
@@ -61,7 +61,7 @@ export function ContentInspector() {
               <CopyButton label="Copy All Comments" text={() => copyTexts.allComments(post)} disabled={post.comments.length === 0} />
               <CopyButton label={`Copy Selected (${s.selectedCommentIds.length})`} disabled={s.selectedCommentIds.length === 0} text={() => post.comments.filter((c) => s.selectedCommentIds.includes(c.id)).map((c) => copyTexts.comment(c)).join('\n')} />
             </div>
-            {post.comments.length === 0 && <p className="empty-line">No comments collected. Scroll the comments open on the website, then capture again.</p>}
+            {post.comments.length === 0 && <p className="empty-line">No comments collected. Open the post's comments in the app view, then capture again.</p>}
             <ul className="comment-list">{post.comments.map((c) => (
               <li key={c.id}>
                 <input type="checkbox" aria-label="Select comment" checked={s.selectedCommentIds.includes(c.id)} onChange={() => s.toggleComment(c.id)} />
@@ -79,7 +79,7 @@ export function ContentInspector() {
         ) : (
           <div className="stack">
             <p className="hint">Translation providers arrive in a later phase and will always ask before sending text online. Until then you can store your own translation next to the original.</p>
-            <label className="field">Target language<select value={post.targetLanguage ?? 'Urdu'} onChange={(e) => s.updatePost(post.id, { targetLanguage: e.target.value })}>{LANGS.map((l) => <option key={l}>{l}</option>)}</select></label>
+            <label className="field">Target language<select value={post.targetLanguage ?? s.settings.language.defaultTargetLanguage} onChange={(e) => s.updatePost(post.id, { targetLanguage: e.target.value })}>{LANGS.map((l) => <option key={l}>{l}</option>)}</select></label>
             <p className="caption-text" dir={textDirection(post.caption)}>{post.caption}</p>
             <textarea className="text-area" dir="auto" placeholder="Translation…" value={post.translatedText ?? ''} onChange={(e) => s.updatePost(post.id, { translatedText: e.target.value })} />
             <CopyButton label="Copy translation" text={() => post.translatedText ?? ''} disabled={!post.translatedText} />

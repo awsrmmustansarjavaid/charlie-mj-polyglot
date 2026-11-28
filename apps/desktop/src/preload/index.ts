@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { AppSettings, SettingsPatch } from '../../../../packages/settings/src';
 import type { PageExtraction, SocialPlatform } from '../../../../packages/shared-types/src';
 
 export type ExportFormat = 'txt' | 'md' | 'docx' | 'pdf' | 'csv' | 'json' | 'html';
@@ -13,6 +14,8 @@ const api = {
     forward: (platform: SocialPlatform): Promise<void> => ipcRenderer.invoke('browser:forward', platform),
     refresh: (platform: SocialPlatform): Promise<void> => ipcRenderer.invoke('browser:refresh', platform),
     currentUrl: (platform: SocialPlatform): Promise<string> => ipcRenderer.invoke('browser:current-url', platform),
+    sessionStatus: (platform: SocialPlatform): Promise<{ signedIn: boolean }> => ipcRenderer.invoke('browser:session-status', platform),
+    clearSession: (platform: SocialPlatform): Promise<boolean> => ipcRenderer.invoke('browser:clear-session', platform),
     close: (platform: SocialPlatform): Promise<boolean> => ipcRenderer.invoke('browser:close', platform),
     capturePost: (platform: SocialPlatform): Promise<PageExtraction> => ipcRenderer.invoke('browser:capture-post', platform),
     captureScreenshot: (platform: SocialPlatform): Promise<string> => ipcRenderer.invoke('browser:capture-screenshot', platform),
@@ -24,6 +27,19 @@ const api = {
     savePost: (post: unknown): Promise<boolean> => ipcRenderer.invoke('library:save-post', post),
     list: (query?: string): Promise<unknown[]> => ipcRenderer.invoke('library:list', query),
     remove: (id: string): Promise<boolean> => ipcRenderer.invoke('library:delete', id),
+  },
+  settings: {
+    get: (): Promise<AppSettings> => ipcRenderer.invoke('settings:get'),
+    update: (patch: SettingsPatch): Promise<AppSettings> => ipcRenderer.invoke('settings:update', patch),
+    reset: (): Promise<AppSettings> => ipcRenderer.invoke('settings:reset'),
+  },
+  app: {
+    info: (): Promise<{ version: string; electron: string; chrome: string; platform: string; dataFolder: string; portable: boolean }> => ipcRenderer.invoke('app:info'),
+    openDataFolder: (): Promise<boolean> => ipcRenderer.invoke('app:open-data-folder'),
+    chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('app:choose-folder'),
+    backup: (): Promise<{ saved: boolean; path?: string }> => ipcRenderer.invoke('data:backup'),
+    clearLibrary: (): Promise<boolean> => ipcRenderer.invoke('data:clear-library'),
+    clearBrowsing: (platform?: SocialPlatform): Promise<boolean> => ipcRenderer.invoke('data:clear-browsing', platform),
   },
   clipboard: { writeText: (text: string): Promise<boolean> => ipcRenderer.invoke('clipboard:write-text', text) },
 };

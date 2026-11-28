@@ -71,3 +71,18 @@ export function listLibraryPosts(query?: string): unknown[] {
 }
 
 export function deleteLibraryPost(id: string): void { database().prepare(`DELETE FROM saved_posts WHERE id = ?`).run(id); }
+
+/** App settings are stored as one validated JSON document under the key `app`. */
+export function readSettingsJson(): unknown {
+  const row = database().prepare(`SELECT value_json FROM settings WHERE key = 'app'`).get() as { value_json: string } | undefined;
+  if (!row) return {};
+  try { return JSON.parse(row.value_json); } catch { return {}; }
+}
+export function writeSettingsJson(value: unknown): void {
+  database().prepare(`INSERT INTO settings (key, value_json, updated_at) VALUES ('app', ?, ?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json, updated_at=excluded.updated_at`).run(JSON.stringify(value), new Date().toISOString());
+}
+export function clearAllLibraryData(): void {
+  const d = database();
+  d.transaction(() => { for (const t of ['post_comments', 'saved_posts', 'screenshots', 'ocr_results', 'translations', 'export_jobs']) d.prepare(`DELETE FROM ${t}`).run(); })();
+}
+export async function backupDatabase(destination: string): Promise<void> { await database().backup(destination); }

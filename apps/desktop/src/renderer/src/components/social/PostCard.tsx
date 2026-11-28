@@ -6,8 +6,7 @@ import { platformInfo } from '../../services/platforms';
 import { CopyButton } from '../shared/CopyButton';
 
 export function SourceBadge({ post }: { post: PostRecord }) {
-  const label = post.source === 'sample' ? 'SAMPLE' : post.source === 'capture' ? 'CAPTURED' : 'SAVED';
-  return <span className={`source-badge ${post.source}`} title={post.source === 'sample' ? 'Design-preview content, not from any account' : undefined}>{label}</span>;
+  return <span className={`source-badge ${post.source}`}>{post.source === 'capture' ? 'CAPTURED' : 'SAVED'}</span>;
 }
 
 /** Media area: shows the user's own screenshot when attached; otherwise an honest placeholder (no platform media is downloaded). */
